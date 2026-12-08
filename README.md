@@ -81,7 +81,7 @@ the full lifecycle — open a market, place a bet, resolve — against the
 contract on StudioNet through `genlayer-js`. Deploy it on Vercel with the
 root directory set to `app`.
 
-- Demo: https://genlayer-outcomesettle.vercel.app/ (to be deployed)
+- Demo: https://genlayer-outcomesettle.vercel.app/
 - GitHub: https://github.com/fulede9394/genlayer-outcomesettle
 
 ## Deployed
