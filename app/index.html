@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OutcomeSettle — Prediction Markets That Settle Themselves</title>
+<meta name="description" content="Prediction markets on GenLayer: bet YES or NO on a pinned question, and validators resolve it from two independent sources — winners split the pool in the same call.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-mark">O</div>
+      <div>
+        <div class="brand-name">OutcomeSettle</div>
+        <div class="brand-sub">Prediction markets on GenLayer</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="wallet-label" class="wallet-label">Not connected</span>
+      <button id="connect-btn" class="btn btn-primary">Connect wallet</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Bet on the outcome. Let the sources decide.</h1>
+    <p class="hero-text">
+      A market pins a YES/NO question, a resolution date and <strong>two independent
+      source pages</strong> before anyone bets. After the date, GenLayer validators fetch
+      both sources: if they agree, the winning side splits the whole pool pro-rata in the
+      same call. If they disagree — or say nothing — every bettor is refunded in full.
+    </p>
+    <div class="stats" id="stats">
+      <div class="stat"><div class="stat-value" id="stat-balance">–</div><div class="stat-label">Contract balance (GEN)</div></div>
+      <div class="stat"><div class="stat-value" id="stat-staked">–</div><div class="stat-label">Staked in open markets (GEN)</div></div>
+      <div class="stat"><div class="stat-value" id="stat-markets">–</div><div class="stat-label">Markets</div></div>
+      <div class="stat"><div class="stat-value" id="stat-bets">–</div><div class="stat-label">Bets</div></div>
+      <div class="stat"><div class="stat-value mono" id="stat-contract">–</div><div class="stat-label">Contract (StudioNet)</div></div>
+    </div>
+    <div id="status-line" class="status-line" role="status"></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Open a market</h2>
+      <p class="muted">Pin the question, the resolution date and two independent sources that will state the outcome. Betting closes on the resolution date.</p>
+      <label>Question <input id="m-question" type="text" placeholder="Did Argentina win the 2022 FIFA World Cup final?"></label>
+      <label>Resolution date <input id="m-date" type="date"></label>
+      <label>Source A URL <input id="m-source-a" type="text" placeholder="https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final"></label>
+      <label>Source B URL <input id="m-source-b" type="text" placeholder="https://www.sportsmole.co.uk/…"></label>
+      <button id="create-btn" class="btn btn-primary btn-block">Open market</button>
+      <p class="hint">Try the seeded market: "Did Argentina win the 2022 FIFA World Cup final?"
+        with the Wikipedia final page and the Sports Mole match report — both state
+        Argentina won 4–2 on penalties, so the market resolves YES.</p>
+    </div>
+
+    <div class="card">
+      <h2>Place a bet</h2>
+      <p class="muted">Stake GEN on YES or NO. Minimum 1 GEN per bet; you can bet more than once.</p>
+      <div class="row">
+        <label>Market ID <input id="b-market" type="number" min="0" step="1" placeholder="0"></label>
+        <label>Side
+          <select id="b-side">
+            <option value="YES">YES</option>
+            <option value="NO">NO</option>
+          </select>
+        </label>
+      </div>
+      <label>Amount (GEN) <input id="b-amount" type="number" min="1" step="1" placeholder="2"></label>
+      <button id="bet-btn" class="btn btn-primary btn-block">Place bet</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Markets</h2><button id="refresh-btn" class="btn btn-ghost">Refresh</button></div>
+    <div id="markets" class="cards"><p class="muted">Loading from the contract…</p></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Bets</h2></div>
+    <div id="bets" class="cards"><p class="muted">Loading from the contract…</p></div>
+  </section>
+
+  <section class="card how">
+    <h2>How settlement works</h2>
+    <ol>
+      <li><strong>Two sources or nothing.</strong> Validators fetch both pinned sources and check each one on its own.</li>
+      <li><strong>YES</strong> — both sources state the outcome happened: YES bettors split the whole pool pro-rata by stake.</li>
+      <li><strong>NO</strong> — both sources state it did not happen: NO bettors split the whole pool pro-rata by stake.</li>
+      <li><strong>UNDECIDED</strong> — the sources disagree, one cannot be read, or neither states the outcome: every bettor is refunded in full.</li>
+      <li><strong>No winners, no windfall.</strong> If the winning side has no bets at all, the pool is refunded to every bettor instead of being left for anyone to claim.</li>
+      <li>Markets only resolve after their resolution date, so no market can be settled while its outcome is still open.</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>OutcomeSettle — an Intelligent Contract product on GenLayer StudioNet.</span>
+    <span><a id="github-link" href="#" target="_blank" rel="noopener">GitHub</a> · <a id="explorer-link" href="#" target="_blank" rel="noopener">Contract explorer</a></span>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
