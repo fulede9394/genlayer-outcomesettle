@@ -19,12 +19,12 @@ OutcomeSettle is a prediction market that settles itself from two independent so
 ## How-to steps
 1. Open the live demo (Website link below). The contract balance, staked amount, markets and bets load from the contract with no wallet connected.
 2. Read market 0 (Did Argentina win the 2022 FIFA World Cup final?): YES — both pinned sources state Argentina won 4-2 on penalties; the YES bets split the 6 GEN pool 4/2.
-3. Read market 1 (Did France win it?): NO — the same two sources state France lost, so the NO bets split the 7 GEN pool as 2 GEN and 4 GEN, leaving 1 GEN of rounding dust. Read market 2 (2026 final): UNDECIDED — neither source states a 2026 outcome, so every bettor was refunded.
+3. Read market 1 (Did France win it?): NO — the same two sources state France lost, so the 1 GEN and 2 GEN NO bets split the 7 GEN pool pro-rata in wei (paid_wei 6999999999999999999, 1 wei of dust). Read market 2 (2026 final): UNDECIDED — neither source states a 2026 outcome, so every bettor was refunded.
 4. Read market 3: a YES outcome with bets only on NO — the pool was refunded in full instead of being kept.
 5. Or run your own cycle: open a market with a future date and two sources, place YES and NO bets, and resolve it after the date.
 
 ## Expected verification outcome (limit 500, stewards only)
-Market 0 (Did Argentina win the 2022 FIFA World Cup final?) resolves YES: the 2 GEN and 1 GEN YES bets split the 6 GEN pool 4/2, and the 3 GEN NO bet pays nothing. Market 1 (Did France win it?) resolves NO: the 1 GEN and 2 GEN NO bets split the 7 GEN pool 2/4, leaving 1 GEN of dust. Market 2 (2026 final) resolves UNDECIDED and refunds every bettor in full. Market 3 (YES outcome, bets only on NO) refunds all bettors. A premature resolution and a late bet are rejected.
+Market 0 (Did Argentina win the 2022 FIFA World Cup final?) resolves YES: the 2 GEN and 1 GEN YES bets split the 6 GEN pool 4/2, and the 3 GEN NO bet pays nothing. Market 1 (Did France win it?) resolves NO: the 1 GEN and 2 GEN NO bets split the 7 GEN pool pro-rata in wei, paid 6999999999999999999 wei. Market 2 (2026 final) resolves UNDECIDED and refunds every bettor in full. Market 3 (YES outcome, bets only on NO) refunds all bettors. A premature resolution and a late bet are rejected.
 
 ## Website (required)
 https://genlayer-outcomesettle.vercel.app/

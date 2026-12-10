@@ -102,37 +102,61 @@ resolution date 2026-12-08 and the two sources above.
 14. `place_bet(0, "YES")` with value 1 GEN on 2026-12-09 —
     expect rejection ("betting is closed: the resolution
     date has arrived").
+    ✓ Verified 2026-12-09 (tx 0x80db8916…). Note: the
+    1 GEN sent with the rejected call stayed in the
+    contract balance (see case 19).
 15. `resolve_market(0)` — expect `YES`. The 2 GEN and
     1 GEN YES bets split the 6 GEN pool pro-rata as 4 GEN
     (account A) and 2 GEN (account B); the 3 GEN NO bet
     pays nothing. `paid_wei` 6000000000000000000.
     Evidence names both sources stating Argentina won
     4–2 on penalties.
+    ✓ Verified 2026-12-09 (tx 0xd9e82b27…; YES,
+    paid_wei 6000000000000000000).
 16. `resolve_market(1)` — expect `NO`. The 1 GEN and
     2 GEN NO bets split the 7 GEN pool pro-rata as 2 GEN
     (account A) and 4 GEN (account B); the 4 GEN YES bet
     pays nothing. `paid_wei` 6000000000000000000, leaving
     1 GEN of integer-division dust in the contract.
     Evidence names both sources stating France lost.
+    ✓ Verified 2026-12-09 with a correction (tx
+    0xc6837d37…; NO, but paid_wei 6999999999999999999):
+    the split is pro-rata in wei, not whole GEN, so the
+    1 GEN and 2 GEN bets received 7/3 and 14/3 GEN and
+    only 1 wei of dust remained — the 2/4 GEN split and
+    1 GEN dust above were a wrong expectation, not the
+    contract's behaviour.
 17. `resolve_market(2)` — expect `UNDECIDED`. Both
     bettors are refunded in full (2 GEN each),
     `paid_wei` 4000000000000000000. Evidence states
     neither source says anything about a 2026 final.
+    ✓ Verified 2026-12-09 (tx 0xa7a8b23d…; UNDECIDED,
+    paid 4 GEN).
 18. `resolve_market(3)` — expect `YES`, with the pool
     refunded in full: there are no YES bets, so the
     no-winners rule refunds the three NO bettors (A 2 GEN,
     C 1 GEN, B 1 GEN — see the case-9 deviation note)
     instead of leaving the pool unclaimed.
     `paid_wei` 4000000000000000000 (4 GEN, not 3).
+    ✓ Verified 2026-12-09 (tx 0x783d8d2f…; YES with no
+    YES bets, paid 4 GEN refund).
 19. Owner `withdraw(1 GEN)` — the dust left by market
     1's pro-rata split — succeeds, leaving the balance at
     0 GEN. Owner `withdraw(1 GEN)` again — expect
     rejection ("amount exceeds the balance that is not
     staked in open markets").
+    ✓ Verified 2026-12-09 (withdraw tx 0xc7b83dcb…
+    succeeded; second attempt tx 0x29b7787b… rejected).
+    The withdrawn 1 GEN was the value left in the
+    contract by the rejected case-14 bet, not market-1
+    dust (that was 1 wei, see case 16).
 20. `resolve_market(0)` again — expect rejection
     ("market already resolved").
+    ✓ Verified 2026-12-09 (tx 0xb6eb7500…).
 21. `resolve_market(99)` — expect rejection ("unknown
     market").
+    ✓ Verified 2026-12-09 (tx 0x36ccb655…).
 
-Final state: all four markets resolved, balance 0 GEN,
+Final state (actual, 2026-12-09): all four markets
+resolved, balance 1 wei (the market-1 rounding dust),
 `get_unresolved_wei()` 0.

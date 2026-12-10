@@ -92,14 +92,17 @@ root directory set to `app`.
 
 ## Tests
 
-Full case list with expected results: `tests/test_cases.md`. Planned cases
-cover every verdict (including the refund-on-no-winners rule), the
-premature-resolution rejection, the betting-close rule, invalid sides and
-amounts, and owner/non-owner withdrawals. To be executed in GenLayer Studio
-after deployment — the cases are written around a two-day rhythm (open
-markets and place bets on day one; resolve after the resolution date on
-day two) because the contract enforces both gates with the agreed current
-date.
+Full case list with expected and actual results: `tests/test_cases.md`.
+Executed in GenLayer Studio on the deployed contract over a two-day
+rhythm (open markets and place bets on 2026-12-07; resolve after the
+resolution date on 2026-12-09) because the contract enforces both
+gates with the agreed current date. All four markets resolved as
+expected: market 0 YES (6 GEN pool paid), market 1 NO (7 GEN pool
+split pro-rata in wei, paid 6999999999999999999 wei), market 2
+UNDECIDED (4 GEN refunded), market 3 YES with no YES bets (4 GEN
+refunded under the no-winners rule). The late-bet, duplicate-resolve
+and unknown-market rejections and the owner dust withdrawal were also
+verified. Final state: balance 1 wei, unresolved 0.
 
 ## Layout
 
