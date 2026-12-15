@@ -26,6 +26,12 @@ and TWO independent source pages that will state the outcome.
 
 ## Protections
 
+- **Real dates only.** `create_market` validates the resolution date as a
+  real calendar date in exact `YYYY-MM-DD` form (month 1–12, day valid for
+  that month and year, leap years included) before storing the market.
+  Malformed strings such as `zzzzzzzzzz` and impossible dates such as
+  `2026-02-30` or `2026-13-01` are rejected, so no market can take bets
+  against a date that does not exist.
 - **Time-delayed double confirmation.** A market can only be resolved after
   its resolution date, and the verdict needs both sources to agree. One
   source alone can never settle a market, and a market can never be settled
@@ -86,23 +92,20 @@ root directory set to `app`.
 
 ## Deployed
 
-- Contract: `0x9d8c7Fc7c1F1ec2e8D1952A128E65de3F51FC017`
-- Deploy tx: `0x8e9f18f6643a5761799dff00121199041822fd4374fac5171137de13309d240b` (FINALIZED, 2026-12-07)
+- Contract: `0xD382E774a054b2F56DEaA6FED0155eE916860274`
+- Deploy tx: `0x060ea6891efca79ed89f0ced8b25407e9243226e20da8f51cba16a99e98cbb9a` (2026-12-15; corrected deployment with real calendar-date validation in `create_market`)
 - Network: GenLayer StudioNet (chain 61999)
 
 ## Tests
 
 Full case list with expected and actual results: `tests/test_cases.md`.
-Executed in GenLayer Studio on the deployed contract over a two-day
-rhythm (open markets and place bets on 2026-12-07; resolve after the
-resolution date on 2026-12-09) because the contract enforces both
-gates with the agreed current date. All four markets resolved as
-expected: market 0 YES (6 GEN pool paid), market 1 NO (7 GEN pool
-split pro-rata in wei, paid 6999999999999999999 wei), market 2
-UNDECIDED (4 GEN refunded), market 3 YES with no YES bets (4 GEN
-refunded under the no-winners rule). The late-bet, duplicate-resolve
-and unknown-market rejections and the owner dust withdrawal were also
-verified. Final state: balance 1 wei, unresolved 0.
+Executed on the deployed contract over a two-day rhythm (open markets
+and place bets on 2026-12-15; resolve after the 2026-12-16 resolution
+date) because the contract enforces both gates with the agreed current
+date. The invalid-date cases (`zzzzzzzzzz`, `2026-02-30`, `2026-13-01`,
+`2026-1-1`, `2027-02-29`, `2026-04-31`) are rejected before any market
+is stored, and the seeded markets settle as recorded in
+`tests/test_cases.md`.
 
 ## Layout
 

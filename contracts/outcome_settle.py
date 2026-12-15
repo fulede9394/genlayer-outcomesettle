@@ -20,6 +20,37 @@ def _pay(recipient: Address, amount: u256) -> None:
         _Wallet(recipient).emit_transfer(value=amount)
 
 
+def _is_real_date(value: str) -> bool:
+    # True only for a real calendar date in exact YYYY-MM-DD
+    # shape: ten characters, dashes in place, digits elsewhere,
+    # a month of 1-12, and a day that exists in that month of
+    # that year (leap years included). Strings such as
+    # "zzzzzzzzzz", "2026-02-30" or "2026-13-01" are not dates
+    # and must never be stored as one: a market pinned to a
+    # date that does not exist could take bets it can never
+    # settle.
+    if len(value) != 10:
+        return False
+    if value[4] != "-" or value[7] != "-":
+        return False
+    digits = value[:4] + value[5:7] + value[8:10]
+    if not digits.isdigit():
+        return False
+    year = int(value[:4])
+    month = int(value[5:7])
+    day = int(value[8:10])
+    if year < 1 or month < 1 or month > 12 or day < 1:
+        return False
+    if month == 2:
+        leap = (year % 4 == 0 and year % 100 != 0) or year % 400 == 0
+        max_day = 29 if leap else 28
+    elif month == 4 or month == 6 or month == 9 or month == 11:
+        max_day = 30
+    else:
+        max_day = 31
+    return day <= max_day
+
+
 def _extract_date(page: str, marker: str) -> str:
     # Pull a YYYY-MM-DD date out of a JSON page, right after the
     # given marker. Returns "" when the marker or a well-formed
@@ -36,6 +67,8 @@ def _extract_date(page: str, marker: str) -> str:
         return ""
     digits = cand[:4] + cand[5:7] + cand[8:10]
     if not digits.isdigit():
+        return ""
+    if not _is_real_date(cand):
         return ""
     return cand
 
@@ -103,6 +136,12 @@ class OutcomeSettle(gl.Contract):
     resolution call, so there is no second step where
     money can get stuck. Two guards sit around that core:
 
+      Real dates only. The resolution date is validated as
+      a real calendar date in exact YYYY-MM-DD form before
+      the market is stored, so no market can be pinned to a
+      date that does not exist and take bets it could never
+      settle.
+
       Time-delayed double confirmation. A market can only
       be resolved after its resolution date, and the
       verdict needs both sources to agree. One source
@@ -137,6 +176,7 @@ class OutcomeSettle(gl.Contract):
     total_yes_wei: TreeMap[u256, u256]
     total_no_wei: TreeMap[u256, u256]
     unresolved_wei: u256
+    accounted_wei: u256
 
     bet_count: u256
     bet_markets: TreeMap[u256, u256]
@@ -154,6 +194,7 @@ class OutcomeSettle(gl.Contract):
         self.market_count = u256(0)
         self.bet_count = u256(0)
         self.unresolved_wei = u256(0)
+        self.accounted_wei = u256(0)
 
     @gl.public.write
     def create_market(
@@ -170,7 +211,9 @@ class OutcomeSettle(gl.Contract):
 
         assert len(question) >= 10, "question too short"
         assert len(question) <= 200, "question too long"
-        assert len(resolution_date) == 10, "resolution date must be YYYY-MM-DD"
+        assert _is_real_date(
+            resolution_date
+        ), "resolution date must be a real calendar date in YYYY-MM-DD format"
         assert source_a_url.startswith("https://"), "first source URL must be https"
         assert source_b_url.startswith("https://"), "second source URL must be https"
         assert len(source_a_url) <= 300, "first source URL too long"
@@ -225,6 +268,7 @@ class OutcomeSettle(gl.Contract):
         else:
             self.total_no_wei[mid] = self.total_no_wei[mid] + gl.message.value
         self.unresolved_wei = self.unresolved_wei + gl.message.value
+        self.accounted_wei = self.accounted_wei + gl.message.value
         self.bet_count = bid + u256(1)
         return int(bid)
 
@@ -350,6 +394,12 @@ Name what each source says about the outcome, and whether a source could not be 
         self.market_evidence[mid] = evidence
         self.market_paid_wei[mid] = str(int(paid))
         self.unresolved_wei = self.unresolved_wei - pool
+        # Payouts leave by external message and may not be
+        # deducted from self.balance until finalization, so
+        # the contract keeps its own ledger: accounted_wei is
+        # what the contract holds for stakes, payouts and
+        # dust, updated in the same call that moves money.
+        self.accounted_wei = self.accounted_wei - paid
         return verdict
 
     @gl.public.write
@@ -360,12 +410,13 @@ Name what each source says about the outcome, and whether a source could not be 
         assert gl.message.sender_address == self.owner, "only the owner can withdraw"
         amount = u256(amount_wei)
         assert amount > u256(0), "amount must be positive"
-        free_wei = self.balance - self.unresolved_wei
+        free_wei = self.accounted_wei - self.unresolved_wei
         assert (
             amount <= free_wei
         ), "amount exceeds the balance that is not staked in open markets"
+        self.accounted_wei = self.accounted_wei - amount
         _pay(self.owner, amount)
-        return int(self.balance)
+        return int(self.accounted_wei)
 
     @gl.public.view
     def get_market(self, market_id: int) -> typing.Any:
@@ -404,7 +455,12 @@ Name what each source says about the outcome, and whether a source could not be 
 
     @gl.public.view
     def get_balance(self) -> int:
-        return int(self.balance)
+        # The contract's own ledger (stakes in, payouts and
+        # withdrawals out). It matches the chain balance once
+        # external payout messages finalize, and unlike the
+        # raw balance it can never double-count a payout that
+        # is still in flight.
+        return int(self.accounted_wei)
 
     @gl.public.view
     def get_unresolved_wei(self) -> int:

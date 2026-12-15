@@ -24,7 +24,7 @@ OutcomeSettle is a prediction market that settles itself from two independent so
 5. Or run your own cycle: open a market with a future date and two sources, place YES and NO bets, and resolve it after the date.
 
 ## Expected verification outcome (limit 500, stewards only)
-Market 0 (Did Argentina win the 2022 FIFA World Cup final?) resolves YES: the 2 GEN and 1 GEN YES bets split the 6 GEN pool 4/2, and the 3 GEN NO bet pays nothing. Market 1 (Did France win it?) resolves NO: the 1 GEN and 2 GEN NO bets split the 7 GEN pool pro-rata in wei, paid 6999999999999999999 wei. Market 2 (2026 final) resolves UNDECIDED and refunds every bettor in full. Market 3 (YES outcome, bets only on NO) refunds all bettors. A premature resolution and a late bet are rejected.
+Market 0 (Did Argentina win the 2022 final?) resolves YES: the 2 GEN and 1 GEN YES bets split the 6 GEN pool 4/2. Market 1 (Did France win?) resolves NO: NO bets split the 7 GEN pool pro-rata in wei, paid 6999999999999999999 wei. Market 2 (2026 final) resolves UNDECIDED, all refunded. Market 3 (YES, bets only on NO) refunds all. Invalid dates (zzzzzzzzzz, 2026-02-30) are rejected in create_market.
 
 ## Website (required)
 https://genlayer-outcomesettle.vercel.app/
@@ -33,11 +33,11 @@ https://genlayer-outcomesettle.vercel.app/
 https://github.com/fulede9394/genlayer-outcomesettle
 
 ## Contract link (optional field)
-https://explorer-studio.genlayer.com/address/0x9d8c7Fc7c1F1ec2e8D1952A128E65de3F51FC017
+https://explorer-studio.genlayer.com/address/0xD382E774a054b2F56DEaA6FED0155eE916860274
 
 ## Evidence
 - GitHub Repository (required): https://github.com/fulede9394/genlayer-outcomesettle
-- GenLayer Explorer Contract: https://explorer-studio.genlayer.com/address/0x9d8c7Fc7c1F1ec2e8D1952A128E65de3F51FC017
+- GenLayer Explorer Contract: https://explorer-studio.genlayer.com/address/0xD382E774a054b2F56DEaA6FED0155eE916860274
 
 ## Logo
 Optional in the form — none yet; one can be generated before submitting.
